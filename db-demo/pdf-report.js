@@ -43,6 +43,6 @@ var CareReport={create:async function(input){
   });
  }
  if(canvas)pages.push(canvas);
- for(let i=0;i<pages.length;i++){const c=pages[i],cx=c.getContext('2d');cx.font=family(8);cx.textBaseline='top';cx.fillStyle=muted;cx.fillText('ジェネラス ケア記録',margin,H-25);cx.fillText((i+1)+' / '+pages.length,W-margin-45,H-25);const png=await doc.embedPng(c.toDataURL('image/png'));doc.addPage([W,H]).drawImage(png,{x:0,y:0,width:W,height:H});c.width=c.height=1;}
+ for(let i=0;i<pages.length;i++){const c=pages[i],cx=c.getContext('2d');cx.font=family(8);cx.textBaseline='top';cx.fillStyle=muted;cx.fillText('ジェネラス ケア記録',margin,H-25);cx.fillText((i+1)+' / '+pages.length,W-margin-45,H-25);const pageImage=c.toDataURL('image/png');if(typeof input.onPreviewPage==='function')input.onPreviewPage(pageImage,i,pages.length);const png=await doc.embedPng(pageImage);doc.addPage([W,H]).drawImage(png,{x:0,y:0,width:W,height:H});c.width=c.height=1;}
  return await doc.save();
 }};
