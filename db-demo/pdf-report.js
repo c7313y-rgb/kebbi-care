@@ -35,10 +35,10 @@ var CareReport={create:async function(input){
   if(!rows.length)paragraph('表示条件に一致する記録はありません。');
   rows.forEach((r,i)=>{if(i)newPage();section((i+1)+' / '+rows.length+'　'+({handover:'申し送り',health:'健康チェック',notice:'連絡事項'})[r.type]);
    field('利用者名・利用者ID',person(r.resident_id,'resident'));field('施設 / 記録した職員・職員ID',sitename(r.site_id)+' / '+person(r.staff_id,'staff'));field('申し送り・健康チェックの実施日と時間',fmt(r.recorded_at,r.time_unknown));
-   if(r.type==='health'){section('健康チェック結果');paragraph(C.healthText(r)||'未記録');}else{section('申し送りの内容');field('申し送り原文',r.source_text);field('申し送り要約文',r.ai_summary);if(r.confirmed_text)field('確定本文',r.confirmed_text);}
+   if(r.type==='health'){section('健康チェック結果');paragraph(C.healthText(r,state.health_questions)||'未記録');}else{section('申し送りの内容');field('申し送り原文',r.source_text);field('申し送り要約文',r.ai_summary);if(r.confirmed_text)field('確定本文',r.confirmed_text);}
    if(r.type!=='health'||Object.values(r.items).some(Boolean)){section('利用者の7項目・該当なし');const pairs=[];for(let n=0;n<8;n+=2)pairs.push([C.categories[n][1],r.items[C.categories[n][0]]||'未記録',C.categories[n+1][1],r.items[C.categories[n+1][0]]||'未記録']);table(['項目','内容','項目','内容'],pairs,[.18,.32,.18,.32]);}
    section('再生した職員 / 申し送りの受取日時');if(!r.playbacks.length)paragraph('受取の記録はありません。');else r.playbacks.forEach(p=>paragraph(person(p.staff_id,'staff')+'　'+fmt(p.played_at,p.time_unknown)));
-   if(r.type!=='health'&&r.resident_id){const h=C.filter(state.records,{from:filter.from,until:filter.until,site:filter.site,resident:r.resident_id,type:'health'})[0];section('表示期間内の直近の健康チェック');if(h){field('実施日と時間',fmt(h.recorded_at,h.time_unknown));paragraph(C.healthText(h));}else paragraph('表示期間内の記録はありません。');}
+   if(r.type!=='health'&&r.resident_id){const h=C.filter(state.records,{from:filter.from,until:filter.until,site:filter.site,resident:r.resident_id,type:'health'})[0];section('表示期間内の直近の健康チェック');if(h){field('実施日と時間',fmt(h.recorded_at,h.time_unknown));paragraph(C.healthText(h,state.health_questions));}else paragraph('表示期間内の記録はありません。');}
    paragraph('記録ID：'+r.id,{size:8,color:muted,after:0});
   });
  }

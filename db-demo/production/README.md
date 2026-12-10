@@ -88,3 +88,12 @@ Index.htmlに提供画像・8場面の操作ガイド・Kebbi再現音声を内�
 - 再生履歴だけのCSVを再取込した場合も「登録済み」に数える。取込時のシート読込回数を削減。
 
 検証：共通処理46テスト、模擬Googleサービスでの取込・再取込・出力CSVの再取込、ブラウザでのCSV取込から集計・一覧・詳細・CSV/PDF出力まで。実際のGoogleアカウント、実Kebbi、実CSVでの確認は未実施です。
+
+
+## 2026-12-11 更新（健康チェック機能）
+
+本番で反映するには、Apps Script の **CareCore.gs・CareServer.gs・DriveImport.gs・Index.html** をこのフォルダの内容に差し替え、「デプロイを管理 → 編集 → 新しいバージョン」で再デプロイしてください。URL（/exec）・管理キー・DB（スプレッドシート）はそのままです。DBの列追加は不要です（設問マスタは settings 表の `care_health_questions`、確認登録は care_records 表に保存されます）。
+
+追加内容：健康チェック画面（利用者別の状況・回答一覧・設問マスタ）、Kebbi CareSupport DB の書き出しCSV（health_check_answer_list・health_check_question_list・handoff・notice_list）の取込、健康チェックの確認登録 `adminCareHealthReview`（管理キーのみ・共有データの版を確認）。PINを含むCSVは読み飛ばします。
+
+受入確認：実際の Kebbi DB から書き出したCSV（特に question_no_n の値と question_id の対応、site_code の値、save_date_time の書式）を1件ずつ取り込み、照合結果に注意・エラーが出ないことを確認してください。
