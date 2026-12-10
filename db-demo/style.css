@@ -35,3 +35,5 @@
 .health-resident-table{min-width:1040px}.health-answer-table{min-width:920px}#healthQuestionTable table{min-width:640px}.qa-table{min-width:520px}#detailContent .table-wrap,#detailContent .qa-wrap{overflow-x:auto}
 @media(max-width:600px){#view-health .records-toolbar .inline{flex-wrap:wrap;width:100%}#healthQuestion{flex:1 1 100%}}
 .check-label{display:flex!important;flex-direction:row!important;align-items:center}
+
+.permission-hidden{display:none!important}.partner-key-row{padding:12px 0;border-bottom:1px solid var(--line)}.partner-key-row .button{margin:8px 8px 0 0}.partner-key-results{overflow-wrap:anywhere}.partner-key-results p{margin-top:14px}.partner-key-results code{display:inline-block;padding:8px;background:var(--mint);user-select:all}#accessRole:empty{display:none}

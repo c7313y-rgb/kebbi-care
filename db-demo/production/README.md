@@ -1,10 +1,10 @@
-# Kebbi Care 4.0 共有DB版
+# Kebbi Care 4.1 共有DB版
 
 GitHub公開版の本番設置用ソースです。個人マスタ、管理キー、実際のケア記録は含めません。
 
 ## 本番の保存先とアクセス
 
-- 所有者：generousadmin@gmail.com。
+- 所有者：設置先のGoogleアカウント。既存本番では所有者・保存先を変更しない。
 - 画面：Google Apps ScriptのWebアプリ。PC・Mac・スマートフォン・タブレットのブラウザでURLを開き、共通の管理キーでログイン。
 - DB：所有者の非公開Googleスプレッドシート。GitHubにはデータを保存しない。
 - 原本：Google Driveの「Kebbi Care 共有データ / CSV原本」。
@@ -13,20 +13,20 @@ GitHub公開版の本番設置用ソースです。個人マスタ、管理キ�
 
 ## 初回設置
 
-1. generousadmin@gmail.com で https://script.google.com/ にログインし、新しいプロジェクトを作成。
+1. 設置先のGoogleアカウントで https://script.google.com/ にログインし、新しいプロジェクトを作成。
 2. スクリプトを5つ用意：Code、MailImport、CareCore、CareServer、DriveImport。対応する `.gs` の内容を貼り付ける。
 3. HTMLを2つ用意：Index、Advanced。対応する `.html` を貼り付ける。
 4. プロジェクト設定でマニフェストを表示し、appsscript.jsonを置換。Gmail API v1がサービスに表示されることを確認。
 5. CareServer.gs を開き、関数 `initialSetup` を実行し、Googleの権限を許可。実行ログの管理キー・閲覧キーを保管。（末尾が `_` の関数はエディタの関数一覧に表示されないため、`setupMailImport_` と `setupCareStorage_` をまとめて呼ぶ入口として追加。完了後の再実行は何も変更しない。）
 6. 同じ実行で、保存フォルダと毎日2時台（日本時間）のバックアップが作成される。
-7. ウェブアプリとして新しいデプロイ。実行ユーザーは自分、アクセスは全員。アクセスキーによる認証はアプリ側で実施。
+7. ウェブアプリとして新しいデプロイ。実行ユーザーは自分、アクセスはGoogleアカウントを持つ全員。アクセスキーによる認証はアプリ側で実施。
 8. 発行された `/exec` URLを開き、管理キーでログイン。「設定・データ保存」からマスタXLSXを取り込む。
 9. 「データ取込 → Google Driveから取り込む」で、後から対象フォルダURLを登録できる。任意で5分ごとの自動取込とログイン時確認を有効にする。
 10. 設定内の「従来の連携・管理設定」から、Kebbi端末とGmail送信元を設定。従来APIとメール取込も同じDBを使用。
 
 ## 既存環境の更新
 
-DB_IDを保持したまま8ファイルを更新し、setupCareStorage_を実行する。必要な追加表は自動作成。デプロイのバージョンを更新する。既存の管理キー・端末トークンは維持。
+今回の健康チェック更新では CareCore.gs・CareServer.gs・DriveImport.gs・Index.html の4ファイルだけを更新する。Code/コード.gs、MailImport.gs、Advanced.html、appsscript.json、スクリプトプロパティは保持し、initialSetup は再実行しない。「デプロイを管理」で既存デプロイを新バージョンに更新する。既存の管理キー・閲覧キー・ジェネラス専用キー・端末トークン・DB_IDを維持する。
 新規DBの7項目は「食事量・排尿・排便・体調変化・不穏行動・睡眠状況・服薬状況」。古いDBの項目ラベルを勝手に読み替えない。対応できない旧項目は保持し、新しい8区分の統計へは混ぜない。
 
 ## CSV取込
@@ -51,7 +51,7 @@ DB_IDを保持したまま8ファイルを更新し、setupCareStorage_を実行
 - CareCore.gs：共通のCSV解析、ID照合、8区分、重複判定、集計。
 - CareServer.gs：共有画面用API、原本保存、バックアップ。
 - DriveImport.gs：後から登録するDriveフォルダ、選択・定期取込。
-- MailImport.gs：Gmail添付CSV。MAIL_ACCOUNT_はgenerousadmin@gmail.com。
+- MailImport.gs：Gmail添付CSV。MAIL_ACCOUNT_は設置先に合わせて設定（既存環境の更新では変更しない）。
 - Index.html：新しい画面。Advanced.html：従来の管理・連携設定。
 - GitHubへ公開する場合も、private/、master-seed.js、管理キー、実データは除外する。
 
@@ -97,3 +97,14 @@ Index.htmlに提供画像・8場面の操作ガイド・Kebbi再現音声を内�
 追加内容：健康チェック画面（利用者別の状況・回答一覧・設問マスタ）、Kebbi CareSupport DB の書き出しCSV（health_check_answer_list・health_check_question_list・handoff・notice_list）の取込、健康チェックの確認登録 `adminCareHealthReview`（管理キーのみ・共有データの版を確認）。PINを含むCSVは読み飛ばします。
 
 受入確認：実際の Kebbi DB から書き出したCSV（特に question_no_n の値と question_id の対応、site_code の値、save_date_time の書式）を1件ずつ取り込み、照合結果に注意・エラーが出ないことを確認してください。
+
+
+## 2026-12-11 本番互換更新
+
+- 所有者管理・所有者閲覧・ジェネラス管理・ジェネラス閲覧の4権限を保持。管理権限はCSV/XLSX取込と健康チェックの確認登録、閲覧権限は閲覧と出力。
+- メール、Drive設定、マスタ変更、復元、キー管理は所有者管理権限に限定。ジェネラス用画面に他のDriveファイルへの導線を出さない。
+- PIN/passwordを含む設定一覧は解析時だけでなく原本アーカイブからも除外。
+- CSVとXLSXの各シートに対応。CSVは5MB・10,000行、XLSXは20MB、一度に20ファイル/シート。
+- 健康チェック回答はCSVの値を保持し、AI再生成や診断・スコア推定は行わない。回答原文、AI要約、設問マスタ、職員確認メモを区別して表示。
+- 利用者IDと施設で健康チェックと申し送りを統合。重複取込を抑止し、異なる原文・要約の自動上書きを拒否。
+- 検証：共通処理・模擬Googleサービス52テスト合格。4権限のAPI許可/拒否、キー不変、PIN原本除外を含む。実機からの新しい健康チェックCSVによる受入確認は別途実施。

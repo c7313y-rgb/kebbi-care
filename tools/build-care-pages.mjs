@@ -1,6 +1,6 @@
 import fs from 'node:fs';import path from 'node:path';
 const root=path.resolve(import.meta.dirname,'..'),dir=path.join(root,'db-demo'),source=path.join(dir,'source');
-for(const file of ['style.css','app.js','care-core.js','pdf-report.js','drive-ui.js','xlsx.full.min.js','pdf-lib.min.js','kebbi-guide.js','voice-assets.js'])fs.copyFileSync(path.join(source,file),path.join(dir,file));
+for(const file of ['style.css','app.js','access-ui.js','care-core.js','pdf-report.js','drive-ui.js','xlsx.full.min.js','pdf-lib.min.js','kebbi-guide.js','voice-assets.js'])fs.copyFileSync(path.join(source,file),path.join(dir,file));
 fs.cpSync(path.join(source,'assets'),path.join(dir,'assets'),{recursive:true});
 let html=fs.readFileSync(path.join(source,'index.html'),'utf8').replace('<script src="master-seed.js"></script>','').replace('</head>','<script>window.KEBBI_PUBLIC_DEMO=true;</script><link rel="stylesheet" href="public.css"></head>');
 html=html.replace('<div id="sampleBanner" class="sample-banner hidden">画面例を表示中です。氏名・記録はすべて架空で、実データには保存されません。<button id="leaveSample">実データに戻る</button></div>','<div id="sampleBanner" class="sample-banner public-banner"><span>公開デモ・架空データ</span><button data-production-open>本番へ</button><a href="docs/manual.html">マニュアル</a><button id="leaveSample" hidden disabled>実データに戻る</button></div>');

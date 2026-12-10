@@ -2,13 +2,13 @@ window.CareDriveUI=function(api){
  const {$,esc,remote,reviewServer,rpc,action,toast,render,dt,C,tableSimple}=api;let files=[],cursor='',pending=null;
  const state=()=>api.getState(),sample=()=>api.isSample();
  function note(t,error=false){$('#driveNotice').textContent=t;$('#driveNotice').className='notice '+(error?'error':'soft');}
- async function load(){
+ async function load(){if(api.canManage&&!api.canManage())throw Error('Drive連携は所有者管理キーで行います。');
   $('#driveSite').innerHTML=state().masters.sites.map(s=>'<option value="'+esc(s.site_id)+'">'+esc(s.name)+'</option>').join('');
-  if(sample()||!remote||reviewServer){note('フォルダURLを後から登録できます。Google Driveとの実接続は、本番アプリをジェネラスのGoogleアカウントに設置した後に行います。');$('#driveFileList').innerHTML='<div class="empty">接続後、ここに指定フォルダのCSV一覧が表示されます。</div>';return;}
+  if(sample()||!remote||reviewServer){note('フォルダURLを後から登録できます。Google Driveとの実接続は、本番アプリの所有者が接続設定した後に行います。');$('#driveFileList').innerHTML='<div class="empty">接続後、ここに指定フォルダのCSV一覧が表示されます。</div>';return;}
   const x=await rpc('adminCareDriveStatus'),c=x.config;$('#driveFolderUrl').value=c.folder_id?'https://drive.google.com/drive/folders/'+c.folder_id:'';$('#driveSite').value=c.site_id;$('#driveEncoding').value=c.encoding;$('#driveAuto').checked=c.auto;$('#driveOnOpen').checked=c.on_open;$('#driveSettings').open=!x.configured;
   if(x.configured){note('接続先：'+c.folder_name+(x.last?' ／ 最終確認 '+dt(C.time(x.last.at)):'')+(c.auto?' ／ 5分ごとの自動取込：有効':''));await list(false);}else note('取込対象のフォルダURLを登録してください。');
  }
- async function list(more){
+ async function list(more){if(api.canManage&&!api.canManage())throw Error('Drive連携は所有者管理キーで行います。');
   if(!remote||reviewServer||sample()){note('本番のGoogle設定後にCSV一覧を取得できます。');return;}
   const result=await rpc('adminCareDriveList',{cursor:more?cursor:'',search:$('#driveSearch').value});files=more?files.concat(result.files):result.files;cursor=result.cursor;pending=null;$('#drivePreview').innerHTML='';const labels={new:'未取込',done:'取込済み',changed:'更新あり',error:'要確認'};
   $('#driveFileList').innerHTML=files.length?'<table><thead><tr><th><input id="driveSelectAll" type="checkbox" aria-label="すべて選択"></th><th>CSVファイル</th><th>更新日時</th><th>状態</th><th>サイズ</th></tr></thead><tbody>'+files.map(f=>'<tr><td><input type="checkbox" data-drive-id="'+esc(f.id)+'" aria-label="'+esc(f.name)+'を選択"></td><td>'+esc(f.name)+(f.error?'<span class="sub">'+esc(f.error)+'</span>':'')+'</td><td>'+esc(dt(C.time(f.modified_at)))+'</td><td><span class="status '+(f.status==='done'?'good':f.status==='error'?'warn':'neutral')+'">'+esc(labels[f.status]||f.status)+'</span></td><td>'+Math.round(f.size/1024)+' KB</td></tr>').join('')+'</tbody></table>':'<div class="empty">この範囲にCSVファイルはありません。</div>';

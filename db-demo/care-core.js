@@ -64,6 +64,7 @@ var CareData = (function () {
 
   /* Kebbi CareSupport DB（8シート）の書き出しCSVを見出しで判別する。PIN・パスワードを含む表は取り込まない。 */
   function kebbiTable(headers){var h=headers.map(norm),has=function(x){return h.indexOf(norm(x))>=0;};
+    if(h.some(function(x){return ['pincode','pin','pinコード','password','パスワード'].indexOf(x)>=0;}))return 'users';
     if(has('pincode')||(has('userid')&&has('d')&&has('c')&&has('m')))return 'users';
     if(has('password')&&has('staffkind'))return 'staff';
     if(has('questionid')&&has('question')&&!has('userid')&&!h.some(function(x){return /^useranswer/.test(x);}))return 'questions';
